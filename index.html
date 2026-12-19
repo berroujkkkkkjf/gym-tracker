@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090d16" />
+  <title>متتبع التمرين والكارديو</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --glass: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.12), transparent 35%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* شريط الإحصائيات العام */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 14px 10px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .stat-item span {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .stat-item small {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* قائمة البطاقات */
+    .goals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 18px;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.3s ease;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .card-title h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .edit-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-btn:active {
+      transform: scale(0.92);
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .days-count {
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+
+    .days-count span {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .percent-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-step {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 11px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+
+    .btn-step:active {
+      transform: scale(0.96);
+    }
+
+    .btn-plus {
+      color: #090d16;
+      flex: 2;
+    }
+
+    .btn-minus {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .add-goal-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--primary);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #111827;
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 390px;
+      padding: 20px;
+    }
+
+    .modal h3 {
+      margin-bottom: 14px;
+      font-size: 1.15rem;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .picker-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .emoji-opt, .color-opt {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .emoji-opt.selected, .color-opt.selected {
+      border-color: #fff;
+      transform: scale(1.08);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .modal-footer button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background: var(--primary);
+      color: #090d16;
+    }
+
+    .btn-cancel {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.18);
+      color: var(--danger);
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>متتبع التحدي والالتزام</h1>
+      <p>سجّل أيام تمرينك وتابع تقدمك نحو هدفك</p>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span id="totalDone">0</span>
+        <small>أيام منجزة</small>
+      </div>
+      <div class="stat-item">
+        <span id="totalTarget">0</span>
+        <small>إجمالي الهدف</small>
+      </div>
+      <div class="stat-item">
+        <span id="totalPercent">0%</span>
+        <small>نسبة الالتزام</small>
+      </div>
+    </div>
+
+    <div class="goals-list" id="goalsList"></div>
+
+    <button class="add-goal-btn" onclick="openModal()">+ إضافة هدف جديد</button>
+  </div>
+
+  <!-- نافذة إضافة / تعديل هدف -->
+  <div class="modal-backdrop" id="goalModal">
+    <div class="modal">
+      <h3 id="modalTitle">هدف جديد</h3>
+      <input type="hidden" id="goalId" />
+
+      <div class="form-group">
+        <label>اسم الهدف</label>
+        <input type="text" id="goalName" placeholder="مثال: تمرين الحديد" />
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label>الأيام المنجزة</label>
+          <input type="number" id="goalCurrent" min="0" value="0" />
+        </div>
+        <div class="form-group">
+          <label>الهدف (عدد الأيام)</label>
+          <input type="number" id="goalTarget" min="1" value="30" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>الأيقونة</label>
+        <div class="picker-row" id="emojiPicker"></div>
+      </div>
+
+      <div class="form-group">
+        <label>اللون</label>
+        <div class="picker-row" id="colorPicker"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-save" onclick="saveGoal()">حفظ</button>
+        <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+      </div>
+
+      <button class="btn-delete" id="deleteBtn" onclick="deleteGoal()" style="display:none;">حذف هذا الهدف</button>
+    </div>
+  </div>
+
+  <script>
+    const EMOJIS = ['🏋️', '🏃', '🔥', '💪', '⚡', '🥗', '💧', '🥊'];
+    const COLORS = ['#38bdf8', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#ef4444'];
+
+    const DEFAULT_GOALS = [
+      { id: '1', name: 'أيام التمرين (الحديد)', current: 0, target: 30, emoji: '🏋️', color: '#38bdf8' },
+      { id: '2', name: 'أيام الكارديو', current: 0, target: 20, emoji: '🏃', color: '#10b981' }
+    ];
+
+    let goals = JSON.parse(localStorage.getItem('my_fitness_goals_v2')) || DEFAULT_GOALS;
+    let selectedEmoji = EMOJIS[0];
+    let selectedColor = COLORS[0];
+
+    function saveToStorage() {
+      localStorage.setItem('my_fitness_goals_v2', JSON.stringify(goals));
+    }
+
+    function render() {
+      const list = document.getElementById('goalsList');
+      list.innerHTML = '';
+
+      let totalDone = 0;
+      let totalTarget = 0;
+
+      goals.forEach(goal => {
+        totalDone += goal.current;
+        totalTarget += goal.target;
+        const pct = Math.min(100, Math.round((goal.current / goal.target) * 100)) || 0;
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="card-title">
+              <div class="icon-box" style="color:${goal.color}">${goal.emoji}</div>
+              <h2>${goal.name}</h2>
+            </div>
+            <button class="edit-btn" onclick="openModal('${goal.id}')" title="تعديل">✏️</button>
+          </div>
+
+          <div class="progress-info">
+            <div class="days-count">${goal.current} <span>/ ${goal.target} يوم</span></div>
+            <div class="percent-badge" style="color:${goal.color}">${pct}%</div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%; background:${goal.color}"></div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn-step btn-plus" style="background:${goal.color}" onclick="updateDays('${goal.id}', 1)">+1 يوم منجز</button>
+            <button class="btn-step btn-minus" onclick="updateDays('${goal.id}', -1)">-1</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      document.getElementById('totalDone').textContent = totalDone;
+      document.getElementById('totalTarget').textContent = totalTarget;
+      const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalDone / totalTarget) * 100)) : 0;
+      document.getElementById('totalPercent').textContent = overallPct + '%';
+    }
+
+    function updateDays(id, delta) {
+      const goal = goals.find(g => g.id === id);
+      if (!goal) return;
+      goal.current = Math.max(0, goal.current + delta);
+      saveToStorage();
+      render();
+    }
+
+    function renderPickers() {
+      const ep = document.getElementById('emojiPicker');
+      ep.innerHTML = EMOJIS.map(e => `
+        <div class="emoji-opt ${e === selectedEmoji ? 'selected' : ''}" onclick="selectEmoji('${e}')">${e}</div>
+      `).join('');
+
+      const cp = document.getElementById('colorPicker');
+      cp.innerHTML = COLORS.map(c => `
+        <div class="color-opt ${c === selectedColor ? 'selected' : ''}" style="background:${c}" onclick="selectColor('${c}')"></div>
+      `).join('');
+    }
+
+    function selectEmoji(e) { selectedEmoji = e; renderPickers(); }
+    function selectColor(c) { selectedColor = c; renderPickers(); }
+
+    function openModal(id = null) {
+      const modal = document.getElementById('goalModal');
+      const delBtn = document.getElementById('deleteBtn');
+
+      if (id) {
+        const g = goals.find(item => item.id === id);
+        document.getElementById('modalTitle').textContent = 'تعديل الهدف';
+        document.getElementById('goalId').value = g.id;
+        document.getElementById('goalName').value = g.name;
+        document.getElementById('goalCurrent').value = g.current;
+        document.getElementById('goalTarget').value = g.target;
+        selectedEmoji = g.emoji;
+        selectedColor = g.color;
+        delBtn.style.display = 'block';
+      } else {
+        document.getElementById('modalTitle').textContent = 'إضافة هدف جديد';
+        document.getElementById('goalId').value = '';
+        document.getElementById('goalName').value = '';
+        document.getElementById('goalCurrent').value = 0;
+        document.getElementById('goalTarget').value = 30;
+        selectedEmoji = EMOJIS[0];
+        selectedColor = COLORS[0];
+        delBtn.style.display = 'none';
+      }
+
+      renderPickers();
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('goalModal').classList.remove('active');
+    }
+
+    function saveGoal() {
+      const id = document.getElementById('goalId').value;
+      const name = document.getElementById('goalName').value.trim() || 'هدف جديد';
+      const current = Math.max(0, parseInt(document.getElementById('goalCurrent').value) || 0);
+      const target = Math.max(1, parseInt(document.getElementById('goalTarget').value) || 30);
+
+      if (id) {
+        const idx = goals.findIndex(g => g.id === id);
+        if (idx > -1) {
+          goals[idx] = { id, name, current, target, emoji: selectedEmoji, color: selectedColor };
+        }
+      } else {
+        goals.push({
+          id: Date.now().toString(),
+          name,
+          current,
+          target,
+          emoji: selectedEmoji,
+          color: selectedColor
+        });
+      }
+
+      saveToStorage();
+      render();
+      closeModal();
+    }
+
+    function deleteGoal() {
+      const id = document.getElementById('goalId').value;
+      goals = goals.filter(g => g.id !== id);
+      saveToStorage();
+      render();
+      closeModal();
+    }
+
+    render();
+  </script>
+</body>
+</html>
