@@ -2,584 +2,780 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#090d16" />
-  <title>متتبع التمرين والكارديو</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta name="apple-mobile-web-app-title" content="مساحتي" />
+  <meta name="theme-color" content="#2b1b12" />
+  <title>مساحتي — تطبيق مرن</title>
+  <link id="apple-icon" rel="apple-touch-icon" href="" />
+  <link id="pwa-manifest" rel="manifest" href="" />
   <style>
     :root {
-      --bg: #090d16;
-      --glass: rgba(255, 255, 255, 0.05);
-      --glass-border: rgba(255, 255, 255, 0.1);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #38bdf8;
-      --success: #10b981;
-      --danger: #ef4444;
+      --bg-1: #160f0b;
+      --bg-2: #2b1b12;
+      --bg-3: #3d2518;
+      --glass: rgba(58, 35, 22, 0.42);
+      --glass-strong: rgba(74, 45, 28, 0.62);
+      --glass-border: rgba(235, 190, 150, 0.24);
+      --glass-highlight: rgba(255, 228, 200, 0.35);
+      --text: #f7ece3;
+      --muted: #cbb39e;
+      --accent: #d49a6a;
+      --accent-2: #9c6239;
+      --danger: #d96b52;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --icon-blur: 18px;
+      --icon-tint: rgba(92, 54, 31, 0.48);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Cairo', sans-serif;
-      -webkit-tap-highlight-color: transparent;
+    body.light-brown {
+      --bg-1: #d9c3b0;
+      --bg-2: #c4a489;
+      --bg-3: #b08b6d;
+      --glass: rgba(255, 245, 236, 0.48);
+      --glass-strong: rgba(247, 227, 208, 0.72);
+      --glass-border: rgba(92, 54, 31, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.65);
+      --text: #24140b;
+      --muted: #5c3c28;
+      --accent: #7a4725;
+      --accent-2: #a86b43;
+      --shadow: 0 12px 28px rgba(56, 31, 16, 0.18);
+      --icon-tint: rgba(168, 107, 67, 0.32);
     }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
-      background-color: var(--bg);
-      background-image: 
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 35%),
-        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.12), transparent 35%);
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Tahoma, sans-serif;
       color: var(--text);
-      min-height: 100vh;
-      padding: 20px 16px 40px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(212, 154, 106, 0.26), transparent 42%),
+        radial-gradient(circle at 85% 25%, rgba(156, 98, 57, 0.28), transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2) 55%, var(--bg-3));
+      padding: env(safe-area-inset-top) 14px calc(104px + env(safe-area-inset-bottom));
+      transition: background 0.35s ease, color 0.25s ease;
     }
 
-    .container {
-      width: 100%;
-      max-width: 440px;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 18px;
-    }
-
-    header h1 {
-      font-size: 1.5rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, #38bdf8, #34d399);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    header p {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* شريط الإحصائيات العام */
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+    .glass {
       background: var(--glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
       border: 1px solid var(--glass-border);
-      border-radius: 18px;
-      padding: 14px 10px;
-      margin-bottom: 18px;
-      text-align: center;
-    }
-
-    .stat-item span {
-      display: block;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .stat-item small {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    /* قائمة البطاقات */
-    .goals-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
       border-radius: 22px;
-      padding: 18px;
-      position: relative;
-      transition: transform 0.2s ease, border-color 0.3s ease;
     }
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
+    .lens-icon {
+      position: relative;
+      display: inline-flex;
       align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--icon-tint);
+      backdrop-filter: blur(var(--icon-blur)) contrast(115%) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--icon-blur)) contrast(115%) saturate(160%);
+      border: 1px solid var(--glass-highlight);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.32),
+        inset 0 1.5px 2px rgba(255, 240, 224, 0.55),
+        inset 0 -4px 10px rgba(25, 12, 5, 0.45);
+      font-size: 21px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .lens-icon::after {
+      content: "";
+      position: absolute;
+      inset: -40% -20% auto;
+      height: 75%;
+      background: radial-gradient(circle, rgba(255, 245, 232, 0.42), transparent 70%);
+      pointer-events: none;
+    }
+
+    header.top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      position: sticky;
+      top: calc(8px + env(safe-area-inset-top));
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand small { color: var(--muted); font-size: 11px; }
+
+    .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    button {
+      font-family: inherit;
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-strong);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.2s ease;
+    }
+    button:active { transform: scale(0.96); }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff8f2;
+      border-color: rgba(255, 230, 205, 0.35);
+    }
+    button.danger { background: rgba(217, 107, 82, 0.25); border-color: rgba(217, 107, 82, 0.5); }
+    button.sm { padding: 6px 10px; font-size: 12px; border-radius: 11px; }
+
+    .section { display: none; margin-top: 14px; }
+    .section.active { display: block; }
+
+    .streak-card {
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       margin-bottom: 12px;
     }
+    .streak-num { font-size: 36px; font-weight: 800; line-height: 1; }
+    .streak-label { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
-    .card-title {
+    .strip {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      scrollbar-width: none;
     }
+    .strip::-webkit-scrollbar { display: none; }
 
-    .icon-box {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .card-title h2 {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    .edit-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: none;
-      color: var(--muted);
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+    .pill {
+      min-width: 86px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      text-align: center;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
       cursor: pointer;
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pill.active {
+      background: linear-gradient(150deg, rgba(212, 154, 106, 0.45), rgba(92, 54, 31, 0.65));
+      border-color: var(--glass-highlight);
     }
 
-    .edit-btn:active {
-      transform: scale(0.92);
-    }
+    .card { padding: 14px; margin-bottom: 10px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    .progress-info {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
+    input, textarea {
+      width: 100%;
+      font-family: inherit;
+      color: var(--text);
+      background: rgba(20, 11, 6, 0.35);
+      border: 1px solid var(--glass-border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
       margin-bottom: 8px;
     }
-
-    .days-count {
-      font-size: 1.6rem;
-      font-weight: 800;
+    body.light-brown input,
+    body.light-brown textarea {
+      background: rgba(255, 255, 255, 0.55);
     }
+    textarea { min-height: 110px; resize: vertical; }
 
-    .days-count span {
-      font-size: 0.95rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    .percent-badge {
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 99px;
-      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .card-actions {
+    .task-item {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
-    }
-
-    .btn-step {
-      flex: 1;
-      border: none;
-      border-radius: 14px;
-      padding: 11px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s;
-    }
-
-    .btn-step:active {
-      transform: scale(0.96);
-    }
-
-    .btn-plus {
-      color: #090d16;
-      flex: 2;
-    }
-
-    .btn-minus {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-    }
-
-    .add-goal-btn {
-      width: 100%;
-      margin-top: 18px;
-      padding: 14px;
+      padding: 11px 12px;
       border-radius: 16px;
-      border: 1px dashed rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--primary);
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 8px;
+    }
+    .task-item.done span { text-decoration: line-through; opacity: 0.6; }
+
+    .icon-picker {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .icon-choice {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      border-radius: 14px;
+    }
+    .icon-choice.selected { outline: 2px solid var(--accent); }
+
+    nav.bottom-nav {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 8px;
+      z-index: 30;
+    }
+    nav.bottom-nav::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 7px 10px;
+      border-radius: 15px;
+      background: transparent;
+      border: none;
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .nav-btn.active {
+      background: var(--glass-strong);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
     }
 
-    /* النوافذ المنبثقة */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 100;
+      z-index: 50;
     }
-
-    .modal-backdrop.active {
-      display: flex;
-    }
-
-    .modal {
-      background: #111827;
-      border: 1px solid var(--glass-border);
-      border-radius: 22px;
-      width: 100%;
-      max-width: 390px;
-      padding: 20px;
-    }
-
-    .modal h3 {
-      margin-bottom: 14px;
-      font-size: 1.15rem;
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .form-group input {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--glass-border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: #fff;
-      font-size: 1rem;
-      outline: none;
-    }
-
-    .picker-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .emoji-opt, .color-opt {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 2px solid transparent;
-      background: rgba(255, 255, 255, 0.07);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 1.1rem;
-    }
-
-    .emoji-opt.selected, .color-opt.selected {
-      border-color: #fff;
-      transform: scale(1.08);
-    }
-
-    .modal-footer {
-      display: flex;
-      gap: 8px;
-      margin-top: 18px;
-    }
-
-    .modal-footer button {
-      flex: 1;
-      padding: 11px;
-      border-radius: 12px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-save {
-      background: var(--primary);
-      color: #090d16;
-    }
-
-    .btn-cancel {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-    }
-
-    .btn-delete {
-      background: rgba(239, 68, 68, 0.18);
-      color: var(--danger);
-      margin-top: 10px;
-      width: 100%;
-      padding: 10px;
-      border-radius: 12px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 440px; padding: 18px; max-height: 85dvh; overflow-y: auto; }
   </style>
 </head>
 <body>
-
-  <div class="container">
-    <header>
-      <h1>متتبع التحدي والالتزام</h1>
-      <p>سجّل أيام تمرينك وتابع تقدمك نحو هدفك</p>
-    </header>
-
-    <div class="stats-bar">
-      <div class="stat-item">
-        <span id="totalDone">0</span>
-        <small>أيام منجزة</small>
+  <header class="top-bar glass">
+    <div class="brand">
+      <div class="lens-icon" id="header-icon">🤎</div>
+      <div>
+        <h1 id="app-title" onclick="renameApp()" title="اضغط لتغيير الاسم">مساحتي</h1>
+        <small id="app-subtitle">بني شفاف • خاناتك كما تريد</small>
       </div>
-      <div class="stat-item">
-        <span id="totalTarget">0</span>
-        <small>إجمالي الهدف</small>
+    </div>
+    <div class="top-actions">
+      <button class="sm primary" id="add-box-btn">+ خانة</button>
+      <button class="sm" id="theme-toggle" title="Dark Mode">🌙</button>
+      <button class="sm" id="open-icon-modal" title="تعديل الأيقونات">✨</button>
+    </div>
+  </header>
+
+  <!-- تبويب الخانات المخصصة (أنت تسميها وتضيفها) -->
+  <section class="section active" id="tab-boxes">
+    <div class="streak-card glass">
+      <div>
+        <div class="streak-num" id="days-count">0</div>
+        <div class="streak-label">عدد الأيام (بلا حد)</div>
       </div>
-      <div class="stat-item">
-        <span id="totalPercent">0%</span>
-        <small>نسبة الالتزام</small>
+      <div class="row-actions">
+        <button class="primary" id="add-day-btn">+ يوم</button>
+        <button class="sm" id="add-bulk-days-btn">+10 أيام</button>
       </div>
     </div>
 
-    <div class="goals-list" id="goalsList"></div>
+    <div class="strip" id="boxes-strip"></div>
+    <div class="strip" id="days-strip"></div>
 
-    <button class="add-goal-btn" onclick="openModal()">+ إضافة هدف جديد</button>
-  </div>
-
-  <!-- نافذة إضافة / تعديل هدف -->
-  <div class="modal-backdrop" id="goalModal">
-    <div class="modal">
-      <h3 id="modalTitle">هدف جديد</h3>
-      <input type="hidden" id="goalId" />
-
-      <div class="form-group">
-        <label>اسم الهدف</label>
-        <input type="text" id="goalName" placeholder="مثال: تمرين الحديد" />
-      </div>
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-        <div class="form-group">
-          <label>الأيام المنجزة</label>
-          <input type="number" id="goalCurrent" min="0" value="0" />
+    <div class="card glass">
+      <div class="row" style="margin-bottom: 10px;">
+        <div>
+          <strong id="current-box-title">الخانة 1</strong>
+          <small id="current-day-label" style="color:var(--muted);display:block;">اليوم 1</small>
         </div>
-        <div class="form-group">
-          <label>الهدف (عدد الأيام)</label>
-          <input type="number" id="goalTarget" min="1" value="30" />
+        <div class="row-actions">
+          <button class="sm" id="rename-box-btn">تسمية الخانة</button>
+          <button class="sm" id="rename-day-btn">تسمية اليوم</button>
+          <button class="sm danger" id="delete-box-btn">حذف الخانة</button>
         </div>
       </div>
 
-      <div class="form-group">
-        <label>الأيقونة</label>
-        <div class="picker-row" id="emojiPicker"></div>
+      <div class="grid-2">
+        <input id="item-title" placeholder="العنوان (اكتب أي شيء تريده)" />
+        <input id="item-icon" placeholder="أيقونة (مثلاً 🤎)" maxlength="4" />
       </div>
-
-      <div class="form-group">
-        <label>اللون</label>
-        <div class="picker-row" id="colorPicker"></div>
+      <div class="grid-2">
+        <input id="item-detail1" placeholder="تفصيل 1 (اختياري)" />
+        <input id="item-detail2" placeholder="تفصيل 2 (اختياري)" />
       </div>
+      <button class="primary" style="width:100%" id="save-item-btn">+ إضافة عنصر</button>
+    </div>
 
-      <div class="modal-footer">
-        <button class="btn-save" onclick="saveGoal()">حفظ</button>
-        <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+    <div id="items-list"></div>
+  </section>
+
+  <!-- المفضلة -->
+  <section class="section" id="tab-favorites">
+    <div class="card glass">
+      <strong>⭐ المفضلة</strong>
+      <p style="color:var(--muted);font-size:13px;margin:4px 0 0;">أي عنصر تضغط فيه على النجمة يظهر هنا.</p>
+    </div>
+    <div id="favorites-list"></div>
+  </section>
+
+  <!-- المهام اليومية -->
+  <section class="section" id="tab-tasks">
+    <div class="card glass">
+      <strong>✅ المهام اليومية</strong>
+      <div class="row" style="margin-top:8px;">
+        <input id="task-input" style="margin:0" placeholder="أضف مهمة..." />
+        <button class="primary" id="add-task-btn">+</button>
       </div>
+    </div>
+    <div id="tasks-list"></div>
+  </section>
 
-      <button class="btn-delete" id="deleteBtn" onclick="deleteGoal()" style="display:none;">حذف هذا الهدف</button>
+  <!-- الملاحظات -->
+  <section class="section" id="tab-notes">
+    <div class="card glass">
+      <strong>📝 ملاحظاتي</strong>
+      <textarea id="notes-area" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+      <div class="row">
+        <small id="notes-status" style="color:var(--muted);">يتم الحفظ تلقائياً</small>
+        <button class="primary sm" id="save-notes-btn">حفظ الآن</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="bottom-nav glass">
+    <button class="nav-btn active" data-tab="boxes"><span>🤎</span><span>الخانات</span></button>
+    <button class="nav-btn" data-tab="favorites"><span>⭐</span><span>المفضلة</span></button>
+    <button class="nav-btn" data-tab="tasks"><span>✅</span><span>المهام</span></button>
+    <button class="nav-btn" data-tab="notes"><span>📝</span><span>ملاحظاتي</span></button>
+  </nav>
+
+  <div class="modal-backdrop" id="icon-modal">
+    <div class="modal glass">
+      <div class="row" style="margin-bottom:8px;">
+        <strong>✨ تعديل الأيقونات والعدسة</strong>
+        <button class="sm" id="close-icon-modal">✕</button>
+      </div>
+      <label style="font-size:12px;color:var(--muted);">اختر أيقونة التطبيق</label>
+      <div class="icon-picker" id="icon-picker"></div>
+      <label style="font-size:12px;color:var(--muted);">قوة تغبيش العدسة البنية: <span id="blur-val">18</span>px</label>
+      <input type="range" id="blur-range" min="6" max="32" value="18" />
+      <button class="primary" style="width:100%" id="apply-icon-btn">حفظ الأيقونة</button>
     </div>
   </div>
 
   <script>
-    const EMOJIS = ['🏋️', '🏃', '🔥', '💪', '⚡', '🥗', '💧', '🥊'];
-    const COLORS = ['#38bdf8', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#ef4444'];
+    const STORAGE_KEY = "custom_brown_glass_v1";
+    const ICONS = ["🤎","📌","⚡","🎯","📚","🧠","🌙","🔥","✨","🗂️","🧭","💎"];
 
-    const DEFAULT_GOALS = [
-      { id: '1', name: 'أيام التمرين (الحديد)', current: 0, target: 30, emoji: '🏋️', color: '#38bdf8' },
-      { id: '2', name: 'أيام الكارديو', current: 0, target: 20, emoji: '🏃', color: '#10b981' }
-    ];
+    const defaultState = () => ({
+      appName: "مساحتي",
+      theme: "dark",
+      appIcon: "🤎",
+      blur: 18,
+      activeBoxId: 1,
+      activeDayId: 1,
+      editingItemId: null,
+      boxes: [
+        { id: 1, name: "الخانة 1", icon: "🤎" }
+      ],
+      days: [
+        { id: 1, label: "اليوم 1", items: {} }
+      ],
+      tasks: [],
+      notes: ""
+    });
 
-    let goals = JSON.parse(localStorage.getItem('my_fitness_goals_v2')) || DEFAULT_GOALS;
-    let selectedEmoji = EMOJIS[0];
-    let selectedColor = COLORS[0];
+    let state = loadState();
+    let manifestUrl = "";
 
-    function saveToStorage() {
-      localStorage.setItem('my_fitness_goals_v2', JSON.stringify(goals));
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
     }
 
-    function render() {
-      const list = document.getElementById('goalsList');
-      list.innerHTML = '';
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
 
-      let totalDone = 0;
-      let totalTarget = 0;
+    function createIconDataUrl(emoji, size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const r = Math.round(size * 0.23);
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#5c361f");
+      grad.addColorStop(0.55, "#331e12");
+      grad.addColorStop(1, "#160d08");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, r);
+      ctx.fill();
 
-      goals.forEach(goal => {
-        totalDone += goal.current;
-        totalTarget += goal.target;
-        const pct = Math.min(100, Math.round((goal.current / goal.target) * 100)) || 0;
+      ctx.strokeStyle = "rgba(255, 224, 194, 0.35)";
+      ctx.lineWidth = Math.max(2, Math.round(size * 0.02));
+      ctx.beginPath();
+      ctx.roundRect(1, 1, size - 2, size - 2, r);
+      ctx.stroke();
 
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `
-          <div class="card-header">
-            <div class="card-title">
-              <div class="icon-box" style="color:${goal.color}">${goal.emoji}</div>
-              <h2>${goal.name}</h2>
-            </div>
-            <button class="edit-btn" onclick="openModal('${goal.id}')" title="تعديل">✏️</button>
-          </div>
+      ctx.font = `${Math.round(size * 0.56)}px serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(emoji, size / 2, size * 0.54);
+      return canvas.toDataURL("image/png");
+    }
 
-          <div class="progress-info">
-            <div class="days-count">${goal.current} <span>/ ${goal.target} يوم</span></div>
-            <div class="percent-badge" style="color:${goal.color}">${pct}%</div>
-          </div>
+    function updateAppleAndManifestIcon(emoji, name) {
+      const icon180 = createIconDataUrl(emoji, 180);
+      const icon512 = createIconDataUrl(emoji, 512);
+      document.getElementById("apple-icon").href = icon180;
+      document.querySelector('meta[name="apple-mobile-web-app-title"]').content = name;
 
-          <div class="progress-track">
-            <div class="progress-fill" style="width:${pct}%; background:${goal.color}"></div>
-          </div>
+      if (manifestUrl) URL.revokeObjectURL(manifestUrl);
+      const manifest = {
+        name,
+        short_name: name,
+        start_url: "./",
+        display: "standalone",
+        background_color: "#2b1b12",
+        theme_color: "#2b1b12",
+        icons: [
+          { src: icon180, sizes: "180x180", type: "image/png" },
+          { src: icon512, sizes: "512x512", type: "image/png" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      manifestUrl = URL.createObjectURL(blob);
+      document.getElementById("pwa-manifest").href = manifestUrl;
+    }
 
-          <div class="card-actions">
-            <button class="btn-step btn-plus" style="background:${goal.color}" onclick="updateDays('${goal.id}', 1)">+1 يوم منجز</button>
-            <button class="btn-step btn-minus" onclick="updateDays('${goal.id}', -1)">-1</button>
+    function getCurrentBox() {
+      return state.boxes.find(b => b.id === state.activeBoxId) || state.boxes[0];
+    }
+    function getCurrentDay() {
+      return state.days.find(d => d.id === state.activeDayId) || state.days[0];
+    }
+    function getBoxDayItems(boxId, day) {
+      if (!day.items) day.items = {};
+      if (!Array.isArray(day.items[boxId])) day.items[boxId] = [];
+      return day.items[boxId];
+    }
+
+    function renderAll() {
+      document.body.classList.toggle("light-brown", state.theme === "light");
+      document.getElementById("theme-toggle").textContent = state.theme === "light" ? "🌙" : "☀️";
+      document.documentElement.style.setProperty("--icon-blur", state.blur + "px");
+      document.getElementById("header-icon").textContent = state.appIcon;
+      document.getElementById("app-title").textContent = state.appName || "مساحتي";
+      document.title = state.appName || "مساحتي";
+      updateAppleAndManifestIcon(state.appIcon, state.appName || "مساحتي");
+
+      const box = getCurrentBox();
+      const day = getCurrentDay();
+      if (box) state.activeBoxId = box.id;
+      if (day) state.activeDayId = day.id;
+
+      document.getElementById("days-count").textContent = state.days.length;
+
+      document.getElementById("boxes-strip").innerHTML = state.boxes.map(b => `
+        <div class="pill ${b.id === state.activeBoxId ? "active" : ""}" data-box="${b.id}">
+          <div style="font-weight:700;font-size:13px;">${escapeHtml(b.icon || "🤎")} ${escapeHtml(b.name)}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("days-strip").innerHTML = state.days.map(d => {
+        const count = (d.items && d.items[state.activeBoxId]?.length) || 0;
+        return `
+          <div class="pill ${d.id === state.activeDayId ? "active" : ""}" data-day="${d.id}">
+            <div style="font-weight:700;font-size:13px;">${escapeHtml(d.label)}</div>
+            <small style="color:var(--muted);">${count} عنصر</small>
           </div>
         `;
-        list.appendChild(card);
-      });
+      }).join("");
 
-      document.getElementById('totalDone').textContent = totalDone;
-      document.getElementById('totalTarget').textContent = totalTarget;
-      const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalDone / totalTarget) * 100)) : 0;
-      document.getElementById('totalPercent').textContent = overallPct + '%';
-    }
+      document.getElementById("current-box-title").textContent = `${box.icon || "🤎"} ${box.name}`;
+      document.getElementById("current-day-label").textContent = day.label;
 
-    function updateDays(id, delta) {
-      const goal = goals.find(g => g.id === id);
-      if (!goal) return;
-      goal.current = Math.max(0, goal.current + delta);
-      saveToStorage();
-      render();
-    }
+      const list = getBoxDayItems(box.id, day);
+      document.getElementById("items-list").innerHTML = list.map(it => `
+        <div class="card glass">
+          <div class="row">
+            <div class="brand">
+              <div class="lens-icon">${escapeHtml(it.icon || box.icon || "🤎")}</div>
+              <div>
+                <strong>${escapeHtml(it.title)}</strong>
+                <div style="color:var(--muted);font-size:12px;">
+                  ${escapeHtml(it.d1 || "")} ${it.d2 ? "• " + escapeHtml(it.d2) : ""}
+                </div>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button class="sm" onclick="toggleFav(${it.id})">${it.fav ? "⭐" : "☆"}</button>
+              <button class="sm" onclick="editItem(${it.id})">تعديل</button>
+              <button class="sm danger" onclick="deleteItem(${it.id})">حذف</button>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<div class="card glass" style="color:var(--muted);text-align:center;">هذه الخانة فارغة — أضف أي شيء تريده.</div>`;
 
-    function renderPickers() {
-      const ep = document.getElementById('emojiPicker');
-      ep.innerHTML = EMOJIS.map(e => `
-        <div class="emoji-opt ${e === selectedEmoji ? 'selected' : ''}" onclick="selectEmoji('${e}')">${e}</div>
-      `).join('');
-
-      const cp = document.getElementById('colorPicker');
-      cp.innerHTML = COLORS.map(c => `
-        <div class="color-opt ${c === selectedColor ? 'selected' : ''}" style="background:${c}" onclick="selectColor('${c}')"></div>
-      `).join('');
-    }
-
-    function selectEmoji(e) { selectedEmoji = e; renderPickers(); }
-    function selectColor(c) { selectedColor = c; renderPickers(); }
-
-    function openModal(id = null) {
-      const modal = document.getElementById('goalModal');
-      const delBtn = document.getElementById('deleteBtn');
-
-      if (id) {
-        const g = goals.find(item => item.id === id);
-        document.getElementById('modalTitle').textContent = 'تعديل الهدف';
-        document.getElementById('goalId').value = g.id;
-        document.getElementById('goalName').value = g.name;
-        document.getElementById('goalCurrent').value = g.current;
-        document.getElementById('goalTarget').value = g.target;
-        selectedEmoji = g.emoji;
-        selectedColor = g.color;
-        delBtn.style.display = 'block';
-      } else {
-        document.getElementById('modalTitle').textContent = 'إضافة هدف جديد';
-        document.getElementById('goalId').value = '';
-        document.getElementById('goalName').value = '';
-        document.getElementById('goalCurrent').value = 0;
-        document.getElementById('goalTarget').value = 30;
-        selectedEmoji = EMOJIS[0];
-        selectedColor = COLORS[0];
-        delBtn.style.display = 'none';
-      }
-
-      renderPickers();
-      modal.classList.add('active');
-    }
-
-    function closeModal() {
-      document.getElementById('goalModal').classList.remove('active');
-    }
-
-    function saveGoal() {
-      const id = document.getElementById('goalId').value;
-      const name = document.getElementById('goalName').value.trim() || 'هدف جديد';
-      const current = Math.max(0, parseInt(document.getElementById('goalCurrent').value) || 0);
-      const target = Math.max(1, parseInt(document.getElementById('goalTarget').value) || 30);
-
-      if (id) {
-        const idx = goals.findIndex(g => g.id === id);
-        if (idx > -1) {
-          goals[idx] = { id, name, current, target, emoji: selectedEmoji, color: selectedColor };
+      const favs = [];
+      for (const d of state.days) {
+        if (!d.items) continue;
+        for (const b of state.boxes) {
+          for (const it of (d.items[b.id] || [])) {
+            if (it.fav) favs.push({ ...it, boxId: b.id, dayId: d.id, boxName: b.name, dayLabel: d.label });
+          }
         }
-      } else {
-        goals.push({
-          id: Date.now().toString(),
-          name,
-          current,
-          target,
-          emoji: selectedEmoji,
-          color: selectedColor
-        });
       }
+      document.getElementById("favorites-list").innerHTML = favs.map(it => `
+        <div class="card glass row">
+          <div class="brand">
+            <div class="lens-icon">${escapeHtml(it.icon || "⭐")}</div>
+            <div>
+              <strong>${escapeHtml(it.title)}</strong>
+              <div style="color:var(--muted);font-size:12px;">${escapeHtml(it.boxName)} • ${escapeHtml(it.dayLabel)}</div>
+            </div>
+          </div>
+          <button class="sm" onclick="toggleFav(${it.id}, ${it.boxId}, ${it.dayId})">إزالة ⭐</button>
+        </div>
+      `).join("") || `<div class="card glass" style="color:var(--muted);text-align:center;">لا توجد عناصر مفضلة بعد.</div>`;
 
-      saveToStorage();
-      render();
-      closeModal();
+      document.getElementById("tasks-list").innerHTML = state.tasks.map(t => `
+        <div class="task-item ${t.done ? "done" : ""}">
+          <div style="display:flex;align-items:center;gap:10px;flex:1;" onclick="toggleTask(${t.id})">
+            <input type="checkbox" style="width:auto;margin:0;" ${t.done ? "checked" : ""} />
+            <span>${escapeHtml(t.text)}</span>
+          </div>
+          <button class="sm danger" onclick="deleteTask(${t.id})">✕</button>
+        </div>
+      `).join("") || `<div class="card glass" style="color:var(--muted);text-align:center;">أضف مهامك اليومية بالأعلى.</div>`;
+
+      const notesArea = document.getElementById("notes-area");
+      if (document.activeElement !== notesArea) notesArea.value = state.notes || "";
     }
 
-    function deleteGoal() {
-      const id = document.getElementById('goalId').value;
-      goals = goals.filter(g => g.id !== id);
-      saveToStorage();
-      render();
-      closeModal();
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    render();
+    window.renameApp = () => {
+      const name = prompt("اسم التطبيق الجديد:", state.appName);
+      if (name && name.trim()) { state.appName = name.trim(); saveState(); }
+    };
+
+    document.getElementById("add-box-btn").onclick = () => {
+      const name = prompt("اسم الخانة الجديدة:", `الخانة ${state.boxes.length + 1}`);
+      if (!name || !name.trim()) return;
+      const icon = prompt("أيقونة الخانة (اختياري):", "🤎") || "🤎";
+      const box = { id: Date.now(), name: name.trim(), icon: icon.trim() || "🤎" };
+      state.boxes.push(box);
+      state.activeBoxId = box.id;
+      saveState();
+    };
+
+    document.getElementById("rename-box-btn").onclick = () => {
+      const box = getCurrentBox();
+      const name = prompt("تسمية الخانة:", box.name);
+      if (name && name.trim()) { box.name = name.trim(); saveState(); }
+    };
+
+    document.getElementById("delete-box-btn").onclick = () => {
+      if (state.boxes.length <= 1) return alert("يجب إبقاء خانة واحدة على الأقل.");
+      state.boxes = state.boxes.filter(b => b.id !== state.activeBoxId);
+      state.activeBoxId = state.boxes[0].id;
+      saveState();
+    };
+
+    document.getElementById("boxes-strip").onclick = e => {
+      const pill = e.target.closest(".pill");
+      if (!pill) return;
+      state.activeBoxId = Number(pill.dataset.box);
+      state.editingItemId = null;
+      document.getElementById("save-item-btn").textContent = "+ إضافة عنصر";
+      saveState();
+    };
+
+    document.getElementById("add-day-btn").onclick = () => {
+      const d = { id: Date.now(), label: `اليوم ${state.days.length + 1}`, items: {} };
+      state.days.push(d);
+      state.activeDayId = d.id;
+      saveState();
+    };
+
+    document.getElementById("add-bulk-days-btn").onclick = () => {
+      const start = state.days.length;
+      for (let i = 1; i <= 10; i++) {
+        state.days.push({ id: Date.now() + i, label: `اليوم ${start + i}`, items: {} });
+      }
+      saveState();
+    };
+
+    document.getElementById("days-strip").onclick = e => {
+      const pill = e.target.closest(".pill");
+      if (!pill) return;
+      state.activeDayId = Number(pill.dataset.day);
+      saveState();
+    };
+
+    document.getElementById("rename-day-btn").onclick = () => {
+      const day = getCurrentDay();
+      const name = prompt("تسمية اليوم:", day.label);
+      if (name && name.trim()) { day.label = name.trim(); saveState(); }
+    };
+
+    document.getElementById("save-item-btn").onclick = () => {
+      const title = document.getElementById("item-title").value.trim();
+      if (!title) return;
+      const box = getCurrentBox();
+      const day = getCurrentDay();
+      const list = getBoxDayItems(box.id, day);
+      const icon = document.getElementById("item-icon").value.trim() || box.icon || "🤎";
+      const d1 = document.getElementById("item-detail1").value.trim();
+      const d2 = document.getElementById("item-detail2").value.trim();
+
+      if (state.editingItemId) {
+        const target = list.find(x => x.id === state.editingItemId);
+        if (target) Object.assign(target, { title, icon, d1, d2 });
+        state.editingItemId = null;
+        document.getElementById("save-item-btn").textContent = "+ إضافة عنصر";
+      } else {
+        list.push({ id: Date.now(), title, icon, d1, d2, fav: false });
+      }
+      ["item-title","item-icon","item-detail1","item-detail2"].forEach(id => document.getElementById(id).value = "");
+      saveState();
+    };
+
+    window.editItem = id => {
+      const list = getBoxDayItems(getCurrentBox().id, getCurrentDay());
+      const it = list.find(x => x.id === id);
+      if (!it) return;
+      state.editingItemId = id;
+      document.getElementById("item-title").value = it.title;
+      document.getElementById("item-icon").value = it.icon || "";
+      document.getElementById("item-detail1").value = it.d1 || "";
+      document.getElementById("item-detail2").value = it.d2 || "";
+      document.getElementById("save-item-btn").textContent = "حفظ التعديل";
+    };
+
+    window.deleteItem = id => {
+      const day = getCurrentDay();
+      const boxId = getCurrentBox().id;
+      day.items[boxId] = getBoxDayItems(boxId, day).filter(x => x.id !== id);
+      saveState();
+    };
+
+    window.toggleFav = (id, boxId = state.activeBoxId, dayId = state.activeDayId) => {
+      const day = state.days.find(d => d.id === dayId);
+      const list = day?.items?.[boxId] || [];
+      const it = list.find(x => x.id === id);
+      if (it) { it.fav = !it.fav; saveState(); }
+    };
+
+    document.getElementById("add-task-btn").onclick = () => {
+      const input = document.getElementById("task-input");
+      const text = input.value.trim();
+      if (!text) return;
+      state.tasks.unshift({ id: Date.now(), text, done: false });
+      input.value = "";
+      saveState();
+    };
+    window.toggleTask = id => {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveState(); }
+    };
+    window.deleteTask = id => {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+    };
+
+    const saveNotes = () => {
+      state.notes = document.getElementById("notes-area").value;
+      saveState();
+      document.getElementById("notes-status").textContent = "تم الحفظ ✓";
+    };
+    document.getElementById("save-notes-btn").onclick = saveNotes;
+    document.getElementById("notes-area").addEventListener("input", () => {
+      clearTimeout(window._noteTimer);
+      window._noteTimer = setTimeout(saveNotes, 500);
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    document.getElementById("theme-toggle").onclick = () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+    };
+
+    let tempIcon = state.appIcon;
+    const modal = document.getElementById("icon-modal");
+    document.getElementById("open-icon-modal").onclick = () => {
+      tempIcon = state.appIcon;
+      const picker = document.getElementById("icon-picker");
+      picker.innerHTML = ICONS.map(ic => `
+        <button class="icon-choice lens-icon ${ic === tempIcon ? "selected" : ""}" data-ic="${ic}">${ic}</button>
+      `).join("");
+      picker.querySelectorAll(".icon-choice").forEach(b => {
+        b.onclick = () => {
+          tempIcon = b.dataset.ic;
+          picker.querySelectorAll(".icon-choice").forEach(x => x.classList.remove("selected"));
+          b.classList.add("selected");
+        };
+      });
+      const range = document.getElementById("blur-range");
+      range.value = state.blur;
+      document.getElementById("blur-val").textContent = state.blur;
+      range.oninput = () => {
+        document.getElementById("blur-val").textContent = range.value;
+        document.documentElement.style.setProperty("--icon-blur", range.value + "px");
+      };
+      modal.classList.add("open");
+    };
+    document.getElementById("close-icon-modal").onclick = () => modal.classList.remove("open");
+    document.getElementById("apply-icon-btn").onclick = () => {
+      state.appIcon = tempIcon;
+      state.blur = Number(document.getElementById("blur-range").value);
+      modal.classList.remove("open");
+      saveState();
+    };
+
+    renderAll();
   </script>
 </body>
 </html>
